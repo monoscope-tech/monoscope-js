@@ -6,7 +6,9 @@ import MonoscopeMiddleware from '../src/middleware/monoscope_middleware.js'
 jest.mock('@adonisjs/core/http', () => ({ HttpContext: { get: () => null } }))
 jest.mock('@adonisjs/core/services/config', () => ({
   __esModule: true,
-  default: { get: (key: string, dflt: any) => (key === 'monoscope' ? { serviceName: 'svc' } : dflt) },
+  default: {
+    get: (key: string, dflt: any) => (key === 'monoscope' ? { serviceName: 'svc' } : dflt),
+  },
 }))
 
 // Since AdonisJS has complex dependencies, we'll create a minimal test
