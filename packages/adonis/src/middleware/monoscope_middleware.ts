@@ -12,6 +12,7 @@ import {
   AxiosConfig,
   setAttributes,
   applySessionFromBaggage,
+  asyncLocalStorage,
 } from '@monoscopetech/common'
 
 const defaultConfig = {
@@ -21,7 +22,7 @@ const defaultConfig = {
 export default class MonoscopeMiddleware {
   #config: Config
   constructor() {
-    const configs = config.get('apitoolkit', defaultConfig) as Config
+    const configs = config.get('monoscope', defaultConfig) as Config
     if (configs.debug) {
       console.log('apitoolkit:  initialized successfully')
     }
@@ -50,10 +51,11 @@ export default class MonoscopeMiddleware {
           .startSpan('monoscope.http', { kind: SpanKind.SERVER })
 
         const ctx = HttpContext.get()
+        const errors: any[] = []
         if (ctx) {
           ctx.apitoolkitData = {
             msgId,
-            errors: [],
+            errors,
             config: this.#config,
             span,
           }
@@ -65,7 +67,14 @@ export default class MonoscopeMiddleware {
         const reqBody = this.#config.captureRequestBody ? this.getSafeBody(request.body()) : ''
         let serverError = null
         try {
-          await next()
+          await asyncLocalStorage.run(
+            new Map<string, any>([
+              ['AT_msg_id', msgId],
+              ['AT_errors', errors],
+              ['AT_span', span],
+            ]),
+            () => next()
+          )
         } catch (error) {
           serverError = error
           ReportError(serverError)
@@ -89,7 +98,7 @@ export default class MonoscopeMiddleware {
             request.ctx?.route?.pattern || '',
             reqBody,
             respBody,
-            ctx?.apitoolkitData.errors || [],
+            errors,
             this.#config,
             'JsAdonis',
             undefined,
