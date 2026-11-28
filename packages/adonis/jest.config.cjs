@@ -10,7 +10,7 @@ module.exports = {
       tsconfig: {
         experimentalDecorators: true,
         emitDecoratorMetadata: true,
-        moduleResolution: 'node',
+        moduleResolution: 'bundler',
         esModuleInterop: true,
         allowSyntheticDefaultImports: true,
         module: 'ESNext',
